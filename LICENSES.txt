@@ -46,7 +46,9 @@ license, reproduced here.
     https://numpy.org
 21. Pillow 10.2.0: used by the Python extractor (pyodide/)
     https://python-pillow.org
-22. Poppins: the game's menu fonts (converted from Poppins Bold)
+22. N64 button icons: the button pictures in the game's hints and menus (kit: assets/buttons)
+    https://www.ssbwiki.com/Category:Button_icons_(N64)
+23. Poppins: the game's menu fonts (converted from Poppins Bold)
     https://github.com/itfoundry/Poppins
 
 
@@ -1253,7 +1255,19 @@ PERFORMANCE OF THIS SOFTWARE.
 
 
 ------------------------------------------------------------------------------
-22. Poppins
+22. N64 button icons
+https://www.ssbwiki.com/Category:Button_icons_(N64)
+------------------------------------------------------------------------------
+
+"Button icons (N64)" by SmashWiki contributors, used under the Creative Commons Attribution-ShareAlike 4.0
+International license (CC BY-SA 4.0): https://creativecommons.org/licenses/by-sa/4.0/
+
+The icons were converted to 32 x 32 pixel images. The adapted icons are shared under the same license
+(CC BY-SA 4.0).
+
+
+------------------------------------------------------------------------------
+23. Poppins
 https://github.com/itfoundry/Poppins
 ------------------------------------------------------------------------------
 
