@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LegoStarWars64 Builder</title>
+<style>
+  :root {
+    --bg: #f4f5f7; --card: #ffffff; --text: #1d2330; --muted: #5d6677; --line: #dde1e8;
+    --accent: #1f6feb; --accent-text: #ffffff; --warn-bg: #fff6e0; --warn-line: #f0d48a;
+    --err: #b42318; --ok: #1a7f37; --bar: #e6e9ef;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #15181e; --card: #1d2129; --text: #e6e9ef; --muted: #9aa3b2; --line: #303644;
+      --accent: #4c8dff; --warn-bg: #2b2414; --warn-line: #5c4a1f; --err: #ff7b72; --ok: #56d364; --bar: #2a2f3a;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, sans-serif;
+  }
+  main { max-width: 680px; margin: 0 auto; padding: 40px 20px 60px; }
+  h1 { font-size: 1.7rem; margin: 0 0 4px; }
+  .version { color: var(--muted); margin: 0 0 24px; }
+  .version strong { color: var(--text); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 22px; margin-bottom: 18px; }
+  .card h2 { font-size: 1.05rem; margin: 0 0 10px; }
+  .notice { background: var(--warn-bg); border-color: var(--warn-line); }
+  .notice ul { margin: 0; padding-left: 20px; }
+  .notice li { margin: 2px 0; }
+  #drop {
+    border: 2px dashed var(--line); border-radius: 10px; padding: 34px 16px; text-align: center;
+    cursor: pointer; transition: border-color .15s, background .15s;
+  }
+  #drop.over { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, transparent); }
+  #drop .big { font-size: 1.1rem; font-weight: 600; }
+  #drop .small { color: var(--muted); font-size: .92rem; }
+  #romStatus { margin: 14px 0 0; min-height: 1.5em; }
+  .ok { color: var(--ok); } .err { color: var(--err); }
+  button {
+    font: inherit; font-weight: 600; border: 0; border-radius: 8px; padding: 11px 22px; cursor: pointer;
+    background: var(--accent); color: var(--accent-text);
+  }
+  button:disabled { opacity: .45; cursor: default; }
+  .row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-top: 16px; }
+  #bar { height: 12px; background: var(--bar); border-radius: 6px; overflow: hidden; margin: 6px 0 10px; }
+  #bar > div { height: 100%; width: 0; background: var(--accent); transition: width .3s; }
+  #stage { font-weight: 600; }
+  #times { color: var(--muted); font-size: .92rem; }
+  details { margin-top: 12px; }
+  summary { cursor: pointer; color: var(--muted); }
+  #log {
+    margin: 8px 0 0; max-height: 260px; overflow: auto; background: var(--bg); border: 1px solid var(--line);
+    border-radius: 8px; padding: 10px; font: 12px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace; white-space: pre-wrap;
+  }
+  .hidden { display: none; }
+  footer { color: var(--muted); font-size: .88rem; }
+  footer p { margin: 6px 0; }
+  footer a { color: var(--accent); }
+</style>
+</head>
+<body>
+<main>
+  <h1>LegoStarWars64 Builder</h1>
+  <p class="version">Builds version <strong id="ver">…</strong><span id="verDate"></span></p>
+
+  <section class="card notice">
+    <h2>Before you start</h2>
+    <ul>
+      <li>The build can take up to an hour. Keep this page open until it finishes.</li>
+      <li>It needs at least 1 GB of free memory.</li>
+      <li>Use a desktop or laptop computer. Phones and tablets are not recommended.</li>
+      <li>This port is a fan project. It is not affiliated with The LEGO Group, The Walt Disney Company, or Lucasfilm Ltd. LLC. It does not distribute any copyrighted assets. All code is original.</li>
+    </ul>
+  </section>
+
+  <section class="card" id="pick">
+    <h2>1. Choose your ROM</h2>
+    <div id="drop" tabindex="0" role="button" aria-label="Choose your ROM file">
+      <div class="big">Drop your LEGO Star Wars: The Complete Saga (DS) ROM here</div>
+      <div class="small">or click to choose the file (.nds)</div>
+    </div>
+    <input type="file" id="file" accept=".nds,application/octet-stream" class="hidden">
+    <p id="romStatus"></p>
+    <div class="row">
+      <button id="build" disabled>Build the N64 ROM</button>
+    </div>
+  </section>
+
+  <section class="card hidden" id="run">
+    <h2>2. Building</h2>
+    <div id="stage">Starting</div>
+    <div id="bar"><div></div></div>
+    <div id="times"></div>
+    <p id="runError" class="err hidden"></p>
+    <div class="row hidden" id="doneRow">
+      <button id="save">Download LegoStarWars64.z64</button>
+    </div>
+    <details>
+      <summary>Show details</summary>
+      <div id="log"></div>
+    </details>
+  </section>
+
+  <footer>
+    <p>Only the US version of the DS game is supported.</p>
+    <p>Run the downloaded file on an N64 flash cartridge or an N64 emulator. The Expansion Pak is required.</p>
+    <p>This builder uses open-source software under its own licenses: see <a href="LICENSES.txt">LICENSES.txt</a>.</p>
+  </footer>
+</main>
+
+<script type="module">
+const $ = (id) => document.getElementById(id);
+let info = null, romBuf = null, building = false, result = null;
+
+const fmt = (s) => {
+  s = Math.round(s);
+  const m = Math.floor(s / 60), r = s % 60;
+  return m ? `${m} min ${String(r).padStart(2, '0')} s` : `${r} s`;
+};
+
+async function loadInfo() {
+  const r = await fetch('version.json', { cache: 'no-store' });
+  info = await r.json();
+  $('ver').textContent = info.version;
+  if (info.date) $('verDate').textContent = ` (${info.date})`;
+}
+
+async function sha1(bytes) {
+  const d = new Uint8Array(await crypto.subtle.digest('SHA-1', bytes));
+  return [...d].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+function status(text, cls) {
+  const p = $('romStatus');
+  p.textContent = text;
+  p.className = cls || '';
+}
+
+async function checkRom(file) {
+  result = null;
+  romBuf = null;
+  $('build').disabled = true;
+  status('Checking the file…');
+  const buf = await file.arrayBuffer();
+  const bytes = new Uint8Array(buf);
+  if (bytes.length < 0x200) return status('This is not a DS ROM.', 'err');
+  const code = String.fromCharCode(...bytes.subarray(0x0c, 0x10));
+  const used = new DataView(buf).getUint32(0x80, true);
+  const rom = info.rom;
+  if (code !== rom.gameCode) {
+    if (/^YLG/.test(code)) return status('Only the US version of the game is supported.', 'err');
+    return status('This is not LEGO Star Wars: The Complete Saga (DS).', 'err');
+  }
+  if (used !== rom.usedSize || bytes.length < used) return status('This ROM does not match the supported dump.', 'err');
+  // The part of the ROM the game uses: the same in full and trimmed dumps.
+  const sum = await sha1(bytes.subarray(0, used));
+  if (sum !== rom.sha1Used) return status('This ROM does not match the supported dump.', 'err');
+  romBuf = buf;
+  status('ROM checked: LEGO Star Wars: The Complete Saga (US).', 'ok');
+  $('build').disabled = false;
+}
+
+const drop = $('drop');
+drop.addEventListener('click', () => $('file').click());
+drop.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('file').click(); } });
+$('file').addEventListener('change', (e) => { if (e.target.files[0]) checkRom(e.target.files[0]); });
+['dragenter', 'dragover'].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.add('over'); }));
+['dragleave', 'drop'].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.remove('over'); }));
+drop.addEventListener('drop', (e) => { const f = e.dataTransfer.files[0]; if (f) checkRom(f); });
+
+window.addEventListener('beforeunload', (e) => {
+  if (building) { e.preventDefault(); e.returnValue = ''; }
+});
+
+function addLog(line) {
+  const log = $('log');
+  const atEnd = log.scrollTop + log.clientHeight >= log.scrollHeight - 4;
+  log.append(line + '\n');
+  if (log.childNodes.length > 4000) log.removeChild(log.firstChild);
+  if (atEnd) log.scrollTop = log.scrollHeight;
+}
+
+$('build').addEventListener('click', async () => {
+  if (!romBuf || building) return;
+  building = true;
+  $('build').disabled = true;
+  $('run').classList.remove('hidden');
+  $('runError').classList.add('hidden');
+  $('doneRow').classList.add('hidden');
+  $('run').scrollIntoView({ behavior: 'smooth' });
+  let wake = null;
+  try { wake = await navigator.wakeLock?.request('screen'); } catch (e) { wake = null; }
+  const t0 = performance.now();
+  let value = 0;
+  const tick = setInterval(() => {
+    const el = (performance.now() - t0) / 1000;
+    let t = `Time so far: ${fmt(el)}`;
+    if (value > 0.03) t += ` · About ${fmt(el / value - el)} left`;
+    $('times').textContent = t;
+  }, 1000);
+  const worker = new Worker('worker.js', { type: 'module' });
+  const rom = romBuf.slice(0);
+  worker.postMessage({ rom, version: info.version }, [rom]);
+  worker.onmessage = (ev) => {
+    const m = ev.data;
+    if (m.type === 'progress') {
+      value = m.value;
+      $('stage').textContent = m.stage;
+      $('bar').firstElementChild.style.width = (100 * m.value).toFixed(1) + '%';
+    } else if (m.type === 'log') {
+      addLog(m.line);
+    } else {
+      clearInterval(tick);
+      building = false;
+      worker.terminate();
+      wake?.release().catch(() => {});
+      if (m.type === 'done') {
+        result = new Blob([m.rom], { type: 'application/octet-stream' });
+        $('stage').textContent = 'Finished';
+        $('bar').firstElementChild.style.width = '100%';
+        $('times').textContent = `Built in ${fmt((performance.now() - t0) / 1000)}`;
+        $('doneRow').classList.remove('hidden');
+      } else {
+        $('stage').textContent = 'The build failed';
+        $('runError').textContent = m.message.split('\n')[0];
+        $('runError').classList.remove('hidden');
+        addLog(m.message);
+        $('build').disabled = false;
+      }
+    }
+  };
+  worker.onerror = (e) => {
+    clearInterval(tick);
+    building = false;
+    $('stage').textContent = 'The build failed';
+    $('runError').textContent = e.message || 'The builder stopped.';
+    $('runError').classList.remove('hidden');
+    $('build').disabled = false;
+  };
+});
+
+$('save').addEventListener('click', () => {
+  if (!result) return;
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(result);
+  a.download = 'LegoStarWars64.z64';
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+});
+
+loadInfo().catch(() => { $('ver').textContent = 'unknown'; });
+</script>
+</body>
+</html>
